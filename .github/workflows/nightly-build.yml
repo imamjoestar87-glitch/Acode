@@ -14,40 +14,35 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Setup Java 21
+      - name: Setup Java 26
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "26"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
-      - name: Install dependencies & setup Cordova
-        run: |
-          npm install --legacy-peer-deps
-          npm install -g cordova
-          npm run setup
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
 
       - name: Build Normal APK (Debug)
         run: |
-          node utils/storage_manager.mjs y
-          npm run build paid dev apk
-          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk acode-normal-debug.apk
+          npm run build -- dev apk
+          cp "$(find platforms/android -name '*.apk' | head -n1)" acode-normal-debug.apk
 
       - name: Build F-Droid APK (Debug)
         run: |
-          node utils/storage_manager.mjs y
-          npm run build paid dev apk fdroid
-          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk acode-fdroid-debug.apk
+          find platforms/android -name '*.apk' -delete
+          npm run build -- dev apk fdroid
+          cp "$(find platforms/android -name '*.apk' | head -n1)" acode-fdroid-debug.apk
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Acode-1.13.5-APKs
+          name: Acode-APKs
           path: |
             acode-normal-debug.apk
             acode-fdroid-debug.apk
-            
